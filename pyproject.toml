@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "iron-glass"
+version = "0.1.0"
+description = "Computer vision for a soldering robot arm: find the soldering iron tip."
+requires-python = ">=3.10"
+dependencies = ["opencv-python>=4.9", "numpy>=1.26"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

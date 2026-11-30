@@ -1,0 +1,18 @@
+{
+  "hsv_low": [
+    0,
+    0,
+    110
+  ],
+  "hsv_high": [
+    179,
+    70,
+    255
+  ],
+  "blur_ksize": 5,
+  "morph_ksize": 5,
+  "min_area": 300,
+  "min_elongation": 2.5,
+  "end_fraction": 0.2,
+  "roi": null
+}

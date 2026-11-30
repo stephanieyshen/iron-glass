@@ -1,0 +1,3 @@
+# Only needed for the trained-detector path (ml/). Big install (PyTorch).
+-r requirements.txt
+ultralytics>=8.3
