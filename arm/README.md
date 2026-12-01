@@ -27,3 +27,9 @@ python move_test.py --port <PORT>
 ```
 
 Nudges shoulder pan, elbow, wrist flex, wrist roll and gripper by about 10 degrees each, slowly (10 deg/s), and returns. Shoulder lift is left alone. Ctrl+C glides back to the start pose, then turns torque off. Torque off means the arm goes limp, so start with it resting in a supported pose.
+
+## Diagnostics and tests
+
+- `python diagnose.py --port <PORT>`: read-only health check (voltage, temperature, load, error flags, position vs limits). Nothing moves.
+- `python joint_test.py --port <PORT> [--joints elbow_flex wrist_flex] [--amplitude 15] [--p 10]`: moves one joint at a time, toward the middle of its range first, and reports OK / STUCK / MISSED / SHAKY with peak load. CSV log goes to `../out/arm/`.
+- `pytest tests` (from `arm/`, using `arm/.venv`): unit tests for the motion math in `motion.py`.

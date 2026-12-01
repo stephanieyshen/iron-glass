@@ -93,3 +93,33 @@ STATUS_BITS = {0: "voltage", 1: "angle sensor", 2: "overheat", 3: "overcurrent",
 
 def status_flags(raw: int) -> list[str]:
     return [name for bit, name in STATUS_BITS.items() if raw & (1 << bit)]
+
+
+def out_of_range(positions: dict, limits: dict, joints=None, tol: float = 0.0) -> dict[str, float]:
+    """Joints sitting outside their calibrated range (use joint_limits(..., margin=0)).
+
+    A joint parked past its end stop is usually wedged against the frame, so moving it is unsafe.
+    """
+    bad = {}
+    for key, (lo, hi) in limits.items():
+        if joints is not None and key.removesuffix(".pos") not in joints:
+            continue
+        v = positions[key]
+        if v < lo - tol or v > hi + tol:
+            bad[key] = v
+    return bad
+
+
+class StallDetector:
+    """Flags a joint that pushes hard but stays far from its command for a while (jammed or blocked)."""
+
+    def __init__(self, load_limit: float = 60.0, error_limit: float = 3.0, samples: int = 25):
+        self.load_limit, self.error_limit, self.samples = load_limit, error_limit, samples
+        self.count = 0
+
+    def update(self, commanded: float, measured: float, load: float) -> bool:
+        if abs(load) >= self.load_limit and abs(measured - commanded) >= self.error_limit:
+            self.count += 1
+        else:
+            self.count = 0
+        return self.count >= self.samples

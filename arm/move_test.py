@@ -19,9 +19,8 @@ Press Ctrl+C at any time: the arm glides back to where it started, then lets go.
 import argparse
 import time
 
-from lerobot.robots.so_follower import SO101Follower, SO101FollowerConfig
+from safe_robot import connect_safely
 
-ROBOT_ID = "iron_glass_follower"  # names the calibration file; keep it the same everywhere
 
 # Joint name -> how far to move each way. Degrees, except the gripper (0 = closed, 100 = open).
 MOVES = {
@@ -77,12 +76,7 @@ def main() -> None:
     parser.add_argument("--yes", action="store_true", help="skip the 'press Enter to start' prompt")
     args = parser.parse_args()
 
-    config = SO101FollowerConfig(port=args.port, id=ROBOT_ID, max_relative_target=MAX_STEP_PER_COMMAND)
-    robot = SO101Follower(config)
-    robot.connect(calibrate=False)
-    if not robot.is_calibrated:
-        robot.disconnect()
-        raise SystemExit("The arm is not calibrated yet. Run the calibrate step in arm/README.md first.")
+    robot = connect_safely(args.port, max_relative_target=MAX_STEP_PER_COMMAND)
 
     home = read_positions(robot)
     limits = joint_limits(robot)
